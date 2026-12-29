@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Безопасность: викторина для школьников</title>
+<style>
+*{box-sizing:border-box}
+:root{--c1:#2b5fa8;--c2:#6fa8e0;--ac:#e8542f;--tx:#14263f}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;font-size:18px;color:var(--tx);background:linear-gradient(var(--c1),var(--c2));transition:background .6s;overflow-x:hidden}
+body.fire{--c1:#7a1e0e;--c2:#f08a3c;--ac:#c9301a}
+body.water{--c1:#0b4a8a;--c2:#5cc4e8;--ac:#0a7ec2}
+body.winter{--c1:#0f2a5a;--c2:#a9d0f0;--ac:#e8542f}
+body.road{--c1:#44546a;--c2:#b9c8d8;--ac:#2f9e5b}
+#scene{position:fixed;left:0;right:0;bottom:0;height:min(max(34vh,33.4vw),62vh);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%);z-index:0;pointer-events:none}
+#scene svg{width:100%;height:100%;display:block}
+#snow,#fw{position:fixed;inset:0;pointer-events:none}
+#snow{z-index:1}#fw{z-index:30}
+#cold{position:fixed;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(220,40,40,.55));opacity:0}
+#cold.on{animation:flash .7s}
+@keyframes flash{50%{opacity:1}}
+main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:16px 14px 36vh}
+.screen{animation:in .45s both}
+.screen.out{animation:out .3s both}
+@keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-18px)}}
+.card{background:rgba(255,255,255,.95);border-radius:22px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{margin:0 0 8px;font-size:30px;text-align:center}
+h2{margin:10px 0 14px;font-size:23px}
+p{line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.bl{border:0;border-radius:18px;padding:18px 12px;font-size:19px;font-weight:bold;color:#fff;cursor:pointer;text-align:center;transition:transform .2s;position:relative;font-family:inherit}
+.bl:hover{transform:translateY(-4px) scale(1.03)}
+.bl .ic{font-size:44px;display:block}
+.bl small{display:block;font-weight:normal;font-size:15px;margin-top:6px}
+.bl.done::after{content:"★";position:absolute;top:6px;right:12px;font-size:26px;color:#ffe45c}
+.b-fire{background:#d6431f}.b-water{background:#1b78c2}.b-winter{background:#3a5fa8}.b-road{background:#2f8a52}
+.btn{display:block;width:100%;margin:10px 0;padding:13px 16px;font-size:19px;font-family:inherit;border:3px solid var(--c1);border-radius:16px;background:#f1f6fc;color:var(--tx);cursor:pointer;text-align:left;transition:transform .15s,background .2s}
+.btn:hover:not(:disabled){transform:scale(1.02);background:#dcebfa}
+.btn:disabled{cursor:default}
+.btn.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:bold;text-align:center}
+.btn.sec{text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.bar{height:12px;background:#d4dfeb;border-radius:8px;margin:8px 0 10px;overflow:hidden}
+.bar div{height:100%;width:0;background:#2fa86a;transition:width .5s}
+.ok{background:#c9f5d6!important;border-color:#2fa86a!important;animation:pop .6s}
+.bad{background:#ffd3d3!important;border-color:#d93c3c!important;animation:shake .5s}
+@keyframes pop{40%{transform:scale(1.07)}}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.gG{animation:gg .7s}.gR{animation:gr .7s}
+@keyframes gg{50%{box-shadow:0 0 0 8px #2fa86a,0 10px 30px rgba(0,0,0,.3)}}
+@keyframes gr{50%{box-shadow:0 0 0 8px #d93c3c,0 10px 30px rgba(0,0,0,.3)}}
+.fb{padding:12px;border-radius:14px;margin-top:8px;line-height:1.35}
+.fb.g{background:#e3f9ea}.fb.r{background:#ffe8e8}
+.hidden{display:none!important}
+.bw{display:flex;flex-direction:column;gap:6px}.bw .bl{flex:1}
+.btn.rst{margin:0;padding:9px 12px;font-size:16px}
+.mas{display:block;margin:0 auto;width:90px;height:100px}
+.mas.jump{animation:jump .8s}.mas.sad{animation:sad 1s}
+@keyframes jump{30%{transform:translateY(-30px) rotate(-8deg)}60%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes sad{25%{transform:rotate(-12deg) translateY(5px)}75%{transform:rotate(12deg) translateY(5px)}}
+.conf{position:fixed;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall 1.4s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(720deg);opacity:0}}
+.stars{font-size:40px;text-align:center;letter-spacing:6px;color:#e8a800}
+.err{background:#fff3f3;border-left:5px solid #d93c3c;padding:8px 12px;margin:8px 0;border-radius:8px;font-size:16px}
+.wave{animation:wv 6s linear infinite}
+@keyframes wv{to{transform:translateX(-200px)}}
+.fl{transform-origin:50% 100%;animation:fl .5s infinite alternate}
+@keyframes fl{to{transform:scale(1.15,.88)}}
+.tl1{animation:t1 6s infinite}.tl2{animation:t2 6s infinite}.tl3{animation:t3 6s infinite}
+@keyframes t1{0%,45%{opacity:1}50%,100%{opacity:.2}}
+@keyframes t2{0%,45%{opacity:.2}50%,60%{opacity:1}65%,100%{opacity:.2}}
+@keyframes t3{0%,60%{opacity:.2}65%,95%{opacity:1}100%{opacity:.2}}
+.win{animation:tw 3s infinite alternate}
+@keyframes tw{from{opacity:.5}to{opacity:1}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style>
+#scene{height:42vh}
+main{padding-bottom:44vh}
+#cf{position:fixed;inset:0;z-index:31;pointer-events:none}
+.ok{animation:pop2 .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop2{0%{transform:scale(.96)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.bad{animation:shake2 .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake2{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.mas{width:110px;height:128px;transform-origin:50% 100%;animation:idle 3.2s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-3px) scaleY(1.015)}}
+.mas.jump{animation:jumpr .9s cubic-bezier(.3,0,.4,1)}
+@keyframes jumpr{0%{transform:scale(1,1)}15%{transform:scale(1.12,.86)}40%{transform:translateY(-42px) scale(.94,1.1)}65%{transform:translateY(0) scale(1.1,.9)}80%{transform:scale(.97,1.04)}100%{transform:scale(1,1)}}
+.mas.sad{animation:sadr 1.2s ease-in-out forwards}
+@keyframes sadr{0%{transform:none}30%{transform:rotate(-8deg) scaleY(.94)}60%{transform:rotate(5deg) scaleY(.96)}100%{transform:scaleY(.96)}}
+.mas .m-h,.mas .m-s{display:none}
+.mas.happy .m-n,.mas.sad .m-n{display:none}
+.mas.happy .m-h{display:inline}.mas.sad .m-s{display:inline}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.arm-r{transform-box:fill-box;transform-origin:0 100%}
+.arm-l{transform-box:fill-box;transform-origin:100% 100%}
+.mas.happy .arm-r{animation:wr .45s ease-in-out 3}
+.mas.happy .arm-l{animation:wl .45s ease-in-out 3}
+@keyframes wr{50%{transform:rotate(-28deg)}}
+@keyframes wl{50%{transform:rotate(28deg)}}
+.fk{transform-box:fill-box;transform-origin:50% 100%;animation:flick .8s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}20%{transform:scale(.93,1.1) skewX(4deg)}45%{transform:scale(1.06,.92) skewX(-3deg)}70%{transform:scale(.96,1.07) skewX(3deg)}}
+.glow{animation:gl 1.3s ease-in-out infinite alternate}
+@keyframes gl{from{opacity:.6}to{opacity:1}}
+.wf{animation:wfl .5s ease-in-out infinite alternate}
+@keyframes wfl{from{opacity:.6}to{opacity:1}}
+.sm{transform-box:fill-box;transform-origin:center;opacity:0;animation:smoke 6s ease-out infinite}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.55}100%{transform:translate(40px,-170px) scale(2.4);opacity:0}}
+.stream{animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.vib{animation:vib .18s linear infinite}
+@keyframes vib{50%{transform:translateY(-1px)}}
+.lr{animation:lr .5s steps(1) infinite}.lq{animation:lq .5s steps(1) infinite}
+@keyframes lr{0%{opacity:1}50%{opacity:.15}}
+@keyframes lq{0%{opacity:.15}50%{opacity:1}}
+.wh{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wv1{animation:wvm 8s linear infinite}.wv2{animation:wvm 12s linear infinite reverse}.wv3{animation:wvm 16s linear infinite}
+@keyframes wvm{to{transform:translateX(-200px)}}
+.cloud{animation:cld 120s linear infinite}
+@keyframes cld{from{transform:translateX(-300px)}to{transform:translateX(1500px)}}
+.sunp{animation:sunp 5s ease-in-out infinite alternate}
+@keyframes sunp{to{opacity:.7}}
+.spk{animation:spk 2.5s ease-in-out infinite}
+@keyframes spk{0%,100%{opacity:0}50%{opacity:.9}}
+.boat{transform-box:fill-box;transform-origin:50% 100%;animation:bob 4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
+.buoy{transform-box:fill-box;transform-origin:50% 80%;animation:bob2 3s ease-in-out infinite}
+@keyframes bob2{0%,100%{transform:translateY(-2px) rotate(-6deg)}50%{transform:translateY(4px) rotate(6deg)}}
+.foam{animation:foam 5s ease-in-out infinite}
+@keyframes foam{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-5px);opacity:.4}}
+.flag{transform-box:fill-box;transform-origin:0 50%;animation:flag 1s ease-in-out infinite alternate}
+@keyframes flag{from{transform:skewY(-6deg) scaleX(1)}to{transform:skewY(6deg) scaleX(.9)}}
+.gl,.star{animation:tw 1.8s ease-in-out infinite alternate}
+.lampfl{animation:lampf 4s ease-in-out infinite alternate}
+@keyframes lampf{from{opacity:.75}to{opacity:1}}
+.drive{animation:drive 16s linear infinite}
+@keyframes drive{from{transform:translateX(-320px)}to{transform:translateX(1450px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sm{opacity:0}}
+</style><style>
+.ico{width:70px;height:82px;display:block;margin:0 auto 6px}
+.ico .m-h,.ico .m-s{display:none}
+.bl .ic{font-size:0}
+</style><style>
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;-webkit-tap-highlight-color:transparent}
+.btn,.bl{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn:active:not(:disabled){transform:scale(.98)}
+.bl:active{transform:scale(.97)}
+.paused *{animation-play-state:paused!important}
+main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+@media (hover:none){.btn:hover:not(:disabled){transform:none;background:#f1f6fc}.bl:hover{transform:none}}
+@media (max-width:700px){
+ body{font-size:17px}
+ main{padding-top:10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .card{padding:16px;border-radius:18px}
+ h1{font-size:24px}h2{font-size:20px;margin:6px 0 10px}
+ .btn{padding:14px 14px;font-size:17px;min-height:52px;margin:8px 0;border-radius:14px}
+ .btn.main{position:sticky;bottom:10px;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+ .fb{font-size:16px}
+ .mas{width:76px;height:89px}
+ .ico{width:56px;height:66px}
+ .bl{padding:12px 10px;font-size:18px}
+ .bl small{font-size:14px}
+ .grid{gap:10px}
+ .win,.spk,.gl,.star{animation:none}
+ .sm{animation-duration:8s}
+}
+@media (max-aspect-ratio:85/100){#scene{height:24vh}main{padding-bottom:calc(28vh + env(safe-area-inset-bottom))}}
+@media (max-height:480px) and (orientation:landscape){
+ #scene{height:22vh}main{padding-bottom:26vh}
+ .mas{width:56px;height:66px}.ico{width:44px;height:52px}
+ h2{font-size:18px;margin:4px 0 8px}.btn{padding:10px 12px;min-height:44px;margin:6px 0}.card{padding:12px}
+}
+</style><style>.bl.locked{filter:grayscale(1);opacity:.6;cursor:not-allowed}.bl.locked:hover,.bl.locked:active{transform:none}</style><style>
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:40;width:46px;height:46px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(20,40,80,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#snd:active{transform:scale(.92)}
+main{padding-top:62px!important}
+</style><style>
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.rip{fill:none;transform-box:fill-box;transform-origin:center;opacity:0;animation:rip 4s ease-out infinite}
+@keyframes rip{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+</style></head><body>
+<canvas id="snow"></canvas><canvas id="fw"></canvas><canvas id="cf"></canvas>
+<button id="snd" type="button" onclick="toggleSnd()"></button>
+<div id="cold"></div><div id="scene"></div>
+<main>
+<div class="card screen" id="menu"></div>
+<div class="card screen hidden" id="quiz"></div>
+<div class="card screen hidden" id="result"></div>
+<div class="card screen hidden" id="final"></div>
+</main>
+<script>
+const BLOCKS={
+ fire:{name:"Пожарная безопасность",icon:"🔥",cls:"b-fire"},
+ water:{name:"Безопасность на воде",icon:"🌊",cls:"b-water"},
+ winter:{name:"Безопасность зимой",icon:"❄️",cls:"b-winter"},
+ road:{name:"Безопасность на дороге",icon:"🚦",cls:"b-road"}
+};
+const Q=[
+{block:"fire",question:"Ты почувствовал запах дыма в квартире. Что нужно сделать в первую очередь?",options:["Сообщить взрослым и выйти из квартиры", "Спрятаться под кровать и ждать, пока дым рассеется", "Самому искать, откуда идёт дым, и тушить", "Открыть все окна и двери, чтобы проветрить"],correct:0,explanation:"Нужно сразу сообщить взрослым, покинуть квартиру и вызвать пожарных. Открывать окна и двери нельзя: огонь разгорается от притока воздуха."},
+{block:"fire",question:"По какому номеру вызывают пожарную охрану?",options:["103", "104", "102", "101"],correct:3,explanation:"Пожарная охрана: 101. Единый номер экстренных служб с мобильного: 112."},
+{block:"fire",question:"Можно ли прятаться от огня в шкафу или под кроватью?",options:["Да, в шкафу огонь тебя не найдёт", "Да, под кроватью дыма меньше", "Только в ванной, закрыв дверь", "Нет, нужно сразу бежать из квартиры"],correct:3,explanation:"Прятаться нельзя: так труднее найти ребёнка. Нужно выходить на улицу или звать на помощь."},
+{block:"fire",question:"Как двигаться по задымлённому коридору?",options:["С закрытыми глазами, держась за дверные ручки", "Ползком, закрыв нос и рот мокрой тканью", "Бегом в полный рост, задержав дыхание на весь путь", "Стоя у стены, прикрыв лицо сухой рукой"],correct:1,explanation:"Дым поднимается вверх, внизу его меньше. Влажная ткань задерживает часть дыма."},
+{block:"fire",question:"Можно ли пользоваться лифтом при пожаре в доме?",options:["Можно, если он ближе, чем лестница", "Нельзя, нужно идти по лестнице", "Можно, если в кабине горит свет", "Можно, но только вдвоём с другом"],correct:1,explanation:"Лифт может отключиться, и человек окажется в ловушке. Выходить нужно по лестнице."},
+{block:"fire",question:"Ты нашёл дома спички или зажигалку. Как поступить?",options:["Зажечь одну спичку, чтобы проверить", "Спрятать в карман, чтобы потом попробовать", "Отдать взрослым и не трогать", "Поиграть немного, пока никто не видит"],correct:2,explanation:"Спички и зажигалки не игрушки. Их нужно отдать взрослым."},
+{block:"fire",question:"На тебе загорелась одежда. Что делать?",options:["Размахивать руками, чтобы сбить пламя", "Лечь на пол и кататься, закрывая лицо руками", "Быстро бежать к выходу и звать на помощь", "Сорвать одежду через голову на бегу"],correct:1,explanation:"Бег раздувает пламя. Нужно остановиться, лечь и кататься, чтобы сбить огонь."},
+{block:"fire",question:"В школе сработала пожарная тревога. Как нужно поступить?",options:["Собрать все вещи в классе и выйти последним", "Остаться на месте и ждать указаний", "Спокойно выйти вместе с учителем по плану эвакуации", "Разбежаться по этажам и искать выход"],correct:2,explanation:"Нужно идти организованно за учителем, не толкаться и не возвращаться за вещами."},
+{block:"fire",question:"Можно ли тушить водой включённый в розетку электроприбор?",options:["Нет, надо отключить прибор и позвать взрослых", "Да, тёплая вода не проводит электрический ток", "Да, если лить тонкой струёй с большого расстояния", "Да, вода тушит любой огонь, в том числе в приборах"],correct:0,explanation:"Вода проводит ток. Опасно тушить ею прибор под напряжением, нужно позвать взрослых."},
+{block:"fire",question:"Как безопасно смотреть фейерверк?",options:["Запускать самому, если петарда небольшая", "Подойти поближе, чтобы лучше разглядеть", "Смотреть издалека рядом со взрослыми", "Держать петарду в руке и отойти на шаг"],correct:2,explanation:"Пиротехника вызывает ожоги и пожары. Запускают её только взрослые, а зрители стоят далеко."},
+{block:"water",question:"Где можно купаться?",options:["В любом пруду или реке, где нравится", "Около плотин и шлюзов, там вода чище", "Там, где никого нет и никто не мешает", "На оборудованном пляже, где можно купаться"],correct:3,explanation:"На пляжах проверяют дно и воду, есть спасатели и знаки."},
+{block:"water",question:"Можно ли нырять в незнакомом месте?",options:["Можно, если нырять сразу с самого берега", "Можно, если друзья уже безопасно нырнули", "Нельзя, можно удариться о дно или камни", "Можно, если вода тёплая и хорошо прогрета"],correct:2,explanation:"Под водой могут быть камни, коряги и мелководье. Удар головой опасен."},
+{block:"water",question:"Можно ли заплывать далеко на надувном круге или матрасе?",options:["Да, круг надёжно держит на воде и не даст утонуть", "Да, если ветер дует в сторону берега", "Нет, круг сдувается, а ветер уносит от берега", "Да, если он яркий, и его видно с берега"],correct:2,explanation:"Надувные игрушки не спасательные средства. Ветер и течение уносят их от берега."},
+{block:"water",question:"В воде свело ногу судорогой. Что делать?",options:["Плыть быстрее к берегу, не останавливаясь", "Не паниковать, лечь на спину, звать на помощь", "Нырнуть поглубже, чтобы мышца быстрее расслабилась", "Резко замахать руками и громко кричать без остановки"],correct:1,explanation:"Спокойствие помогает держаться на воде. Нужно позвать на помощь и растянуть сведённую мышцу."},
+{block:"water",question:"Можно ли купаться одному, без взрослых?",options:["Можно, если держаться у самого берега", "Нет, только в присутствии взрослых", "Можно, если хорошо плаваешь", "Можно рано утром, когда нет людей"],correct:1,explanation:"При опасности рядом должен быть человек, который поможет или позовёт спасателей."},
+{block:"water",question:"Ты увидел, что человек тонет. Как действовать?",options:["Снимать происходящее на телефон, чтобы показать взрослым", "Звать взрослых, бросить круг или длинный предмет", "Прыгнуть к нему в воду и вытащить самому на берег", "Отвернуться и спокойно пойти дальше своей дорогой"],correct:1,explanation:"Тонущий хватается за спасателя и может утянуть его. Нужно звать взрослых и бросить что-то плавучее."},
+{block:"water",question:"Тебя сносит течением. Как лучше плыть?",options:["Остановиться и ждать, пока течение стихнет", "Наискосок к берегу, не борясь с течением", "Нырнуть под воду и плыть у дна", "Прямо против течения изо всех сил"],correct:1,explanation:"Борьба с течением быстро выматывает. Плыть нужно под углом к берегу."},
+{block:"water",question:"Ты замёрз в воде: дрожишь и посинели губы. Что делать?",options:["Выпить холодный напиток и продолжить плавать", "Выйти из воды, вытереться и согреться", "Остаться и поплавать ещё, пока не станет тепло", "Нырнуть поглубже, там вода теплее"],correct:1,explanation:"Это признаки переохлаждения. Нужно выйти, вытереться насухо и одеться потеплее."},
+{block:"water",question:"Что означает знак «Купаться запрещено»?",options:["Это просто украшение пляжа, на него не смотрят", "Купаться здесь можно только детям до 12 лет", "Здесь опасно, входить в воду нельзя", "Купаться здесь можно только после обеда"],correct:2,explanation:"Знаки ставят там, где вода или дно опасны. Нарушать их нельзя."},
+{block:"water",question:"Какой единый номер вызова экстренных служб работает с мобильного телефона?",options:["112", "100", "911", "123"],correct:0,explanation:"Номер 112 работает на территории России и вызывает нужную экстренную службу."},
+{block:"winter",question:"Какой лёд на водоёме считается безопасным для одного человека?",options:["Любой, если по нему уже ходили", "Толщиной 3 см, если лёд белый", "Толщиной не менее 10 см", "Любой, если рядом друзья"],correct:2,explanation:"Для одного человека безопасен лёд толщиной не менее 10 см. Лучше вообще не выходить на лёд без взрослых."},
+{block:"winter",question:"Что делать, если на крыше дома висят сосульки?",options:["Сбить их палкой, чтобы они упали", "Обойти место, где они висят", "Постоять и посмотреть, как они тают", "Быстро пробежать под ними"],correct:1,explanation:"Сосульки падают неожиданно. Опасное место нужно обходить и сообщить взрослым."},
+{block:"winter",question:"Почему нельзя трогать языком или мокрой рукой металл на морозе?",options:["Это ничем не грозит, язык не пострадает", "Металл от прикосновения станет скользким", "Металл невкусный и может быть грязным", "Мокрая кожа может примёрзнуть к холодному металлу"],correct:3,explanation:"Влажная кожа прилипает к холодному металлу, можно получить травму."},
+{block:"winter",question:"Как лучше одеться на прогулку в мороз?",options:["Только в свитер и лёгкие кроссовки", "В несколько слоёв, с шапкой, шарфом и варежками", "В тонкую куртку, чтобы было легко бегать и играть", "Без шапки, чтобы не было жарко"],correct:1,explanation:"Одежда в несколько слоёв и сухая обувь защищают от переохлаждения."},
+{block:"winter",question:"Как ходить по гололёду?",options:["Мелкими шагами, не держа руки в карманах и глядя под ноги", "С руками в карманах, чтобы не мёрзли", "Бегом, чтобы быстрее пройти скользкое место", "Широкими прыжками по скользким местам"],correct:0,explanation:"Руки нужны для равновесия. Мелкие шаги и обувь с рифлёной подошвой снижают риск падения."},
+{block:"winter",question:"Где безопасно кататься с горки на санках?",options:["На дороге во дворе, где нет машин", "Под мостом, на любом удобном склоне", "На склоне у проезжей дороги, где виден транспорт", "На оборудованной горке вдали от дороги"],correct:3,explanation:"Санки могут выехать на проезжую часть. Выбирай горку, где нет транспорта."},
+{block:"winter",question:"У тебя побелели щёки и нос, и их перестало чувствовать. Что делать?",options:["Приложить к лицу кусок льда", "Сразу пойти в тепло и сказать об этом взрослым", "Ещё побегать на морозе, чтобы согреться", "Тереть щёки и нос снегом"],correct:1,explanation:"Это признак обморожения. Нужно зайти в тепло, растирать снегом нельзя."},
+{block:"winter",question:"Ты потерялся в городе. Как поступить?",options:["Уйти подальше от людей и ждать там", "Пойти за незнакомым человеком, который предложил помощь", "Сесть в первую остановившуюся машину", "Остаться в людном месте и позвать сотрудника магазина"],correct:3,explanation:"Оставайся в людном месте и проси помощи у сотрудника магазина или полиции. Можно позвонить по 112."},
+{block:"winter",question:"Ты промочил ноги на прогулке в мороз. Как поступить?",options:["Сразу пойти домой или в тепло и переодеться", "Продолжить гулять дальше, ноги согреются от ходьбы", "Побегать на морозе, чтобы ноги высохли", "Снять обувь прямо на улице и идти босиком"],correct:0,explanation:"Мокрая обувь на морозе быстро ведёт к переохлаждению и обморожению. Нужно идти в тепло и переодеться в сухое."},
+{block:"winter",question:"Друг провалился под лёд. Что делать?",options:["Уйти домой и никому ничего не говорить", "Звать взрослых и звонить 112, не выходя на лёд", "Бежать к нему по льду и тащить за руки", "Прыгнуть в воду и вытащить друга самому"],correct:1,explanation:"Подходить к кромке льда самому опасно: лёд может проломиться и под тобой. Нужно звать взрослых и вызвать спасателей по 112."},
+{block:"road",question:"На какой сигнал светофора можно переходить дорогу?",options:["На мигающий красный, когда нет транспорта", "На зелёный, убедившись, что машины стоят", "На красный, если на дороге не видно машин", "На жёлтый, чтобы успеть до зелёного"],correct:1,explanation:"Зелёный сигнал разрешает движение, но перед выходом нужно посмотреть по сторонам."},
+{block:"road",question:"Где нужно переходить дорогу?",options:["Там, где короче путь, даже вне перехода", "Из-за стоящей машины, где почти не видно", "По пешеходному переходу, оглядевшись", "Там, где удобнее и меньше людей"],correct:2,explanation:"На переходе водители готовы остановиться. Из-за стоящей машины пешехода не видно."},
+{block:"road",question:"Как безопасно перейти дорогу, выйдя из автобуса?",options:["Дождаться отъезда автобуса и перейти по переходу", "Быстро обойти автобус спереди, пока он ещё стоит", "Перебежать дорогу сразу у двери автобуса", "Обойти автобус сзади, не глядя на дорогу"],correct:0,explanation:"Автобус закрывает обзор. Нужно дождаться, пока он отъедет, и перейти там, где дорога хорошо видна."},
+{block:"road",question:"Для чего нужны светоотражающие элементы на одежде и рюкзаке?",options:["Чтобы водитель заметил пешехода в темноте", "Чтобы одежда меньше пачкалась в грязную погоду", "Чтобы тело быстрее согревалось в мороз", "Для красоты, чтобы одежда выглядела модно и ярко"],correct:0,explanation:"Свет фар отражается от таких элементов, и водитель замечает пешехода раньше."},
+{block:"road",question:"Ты едешь на велосипеде или самокате и подъехал к пешеходному переходу. Как поступить?",options:["Остановиться посреди перехода и ждать на велосипеде", "Съехать на дорогу и ехать по ней вместе с машинами", "Проехать по переходу на скорости, пока нет машин", "Слезть и перейти пешком, ведя транспорт рядом"],correct:3,explanation:"Ехать через дорогу по пешеходному переходу на велосипеде нельзя: это запрещает п. 24.8 ПДД. Человек на самокате при переходе тоже становится пешеходом, поэтому нужно слезть и вести транспорт рядом."},
+{block:"road",question:"Как нужно ехать в легковом автомобиле?",options:["Стоя между сиденьями, чтобы лучше видеть дорогу", "Высунувшись в окно, чтобы подышать воздухом", "Пристёгнутым ремнём или в детском кресле", "Без ремня, если ехать недалеко и медленно"],correct:2,explanation:"Ремень и детское кресло удерживают тело при торможении и ударе."},
+{block:"road",question:"Где безопасно играть в мяч?",options:["Во дворе и на специальной площадке", "Рядом с парковкой, у выезда", "На проезжей части, когда мало машин", "На обочине дороги, где нет машин"],correct:0,explanation:"Проезжая часть предназначена для транспорта. Играть нужно на площадке, вдали от дороги."},
+{block:"road",question:"Что нужно сделать с телефоном и наушниками перед переходом дороги?",options:["Увеличить громкость наушников, чтобы не отвлекаться", "Смотреть в телефон на ходу, пока идёшь по переходу", "Убрать телефон и наушники, смотреть по сторонам", "Переписываться на переходе, но быстро"],correct:2,explanation:"Телефон отвлекает, а наушники мешают слышать сигналы машин."},
+{block:"road",question:"Твой мяч выкатился на дорогу. Что делать?",options:["Позвать друга, чтобы он достал мяч с дороги", "Бежать за ним, пока не откатился дальше", "Подождать, пока проедут машины, и быстро выбежать за ним", "Не выбегать и попросить взрослого помочь"],correct:3,explanation:"Мяч не стоит жизни. Выбегать на дорогу нельзя, нужно попросить взрослого."},
+{block:"road",question:"Горит красный сигнал светофора, машин на дороге не видно. Как поступить?",options:["Перебежать, пока на дороге никого нет", "Перейти быстрым шагом, пока нет машин", "Идти за взрослым, который не стал ждать", "Подождать зелёного сигнала светофора"],correct:3,explanation:"Красный сигнал запрещает переход. Машина может появиться неожиданно, поэтому нужно дождаться зелёного."}
+];
+const PASS=8;
+const $=id=>document.getElementById(id);
+const SCR=["menu","quiz","result","final"];
+let cur=null,list=[],idx=0,score=0,wrong=[],locked=false,saved={};
+try{saved=JSON.parse(localStorage.getItem("safety_quiz")||"{}")}catch(e){saved={}}
+function save(){try{localStorage.setItem("safety_quiz",JSON.stringify(saved))}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function go(id){
+ const from=SCR.find(s=>!$(s).classList.contains("hidden"));
+ const sw=()=>{SCR.forEach(s=>{$(s).classList.add("hidden");$(s).classList.remove("out")});$(id).classList.remove("hidden");window.scrollTo(0,0)};
+ if(from&&from!==id){$(from).classList.add("out");setTimeout(sw,300)}else sw();
+}
+function setTheme(t){curTheme=t||"";document.body.className=t||"";scene(t);snowOn=(t==="winter")}
+function face(){
+ return `<g class="eye"><circle cx="52" cy="57" r="3" fill="#111"/><circle cx="53" cy="56" r="1" fill="#fff"/></g><g class="eye"><circle cx="68" cy="57" r="3" fill="#111"/><circle cx="69" cy="56" r="1" fill="#fff"/></g>
+ <circle cx="46" cy="65" r="4" fill="#f09a9a" opacity=".5"/><circle cx="74" cy="65" r="4" fill="#f09a9a" opacity=".5"/>
+ <path d="M60 60 Q58 64 61 65" fill="none" stroke="#c98d62" stroke-width="1.5" stroke-linecap="round"/>
+ <path class="m-n" d="M52 70 Q60 75 68 70" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+ <path class="m-h" d="M50 68 Q60 83 70 68Z" fill="#7a2a2a" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+ <path class="m-s" d="M52 77 Q60 69 68 77" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>`;
+}
+function person(attr,c){
+ const sk="#f6c9a0";
+ return `<svg ${attr} viewBox="0 0 120 140"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.22)"/>
+ <g class="arm-l"><path d="M38 92 L16 80" stroke="${c.sleeve}" stroke-width="11" stroke-linecap="round"/><circle cx="13" cy="78" r="5.5" fill="${sk}"/></g>
+ <g class="arm-r"><path d="M82 92 L104 80" stroke="${c.sleeve}" stroke-width="11" stroke-linecap="round"/><circle cx="107" cy="78" r="5.5" fill="${sk}"/>${c.hold||""}</g>
+ ${c.legs}<rect x="54" y="74" width="12" height="10" fill="${sk}"/>${c.torso}
+ <circle cx="60" cy="57" r="22" fill="${sk}" stroke="#d9a67a" stroke-width="1.2"/>${face()}${c.hat}</svg>`;
+}
+function snowman(attr){
+ return `<svg ${attr} viewBox="0 0 120 140"><defs><radialGradient id="gm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe0f2"/></radialGradient></defs>
+ <ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.22)"/>
+ <g class="arm-l"><path d="M32 94 L8 80 M14 83 L10 72 M18 86 L8 88" stroke="#6b4423" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+ <g class="arm-r"><path d="M88 94 L112 80 M106 83 L110 72 M102 86 L112 88" stroke="#6b4423" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+ <circle cx="60" cy="102" r="32" fill="url(#gm)" stroke="#b6cde4" stroke-width="1.5"/>
+ <circle cx="60" cy="54" r="24" fill="url(#gm)" stroke="#b6cde4" stroke-width="1.5"/>
+ <circle cx="60" cy="92" r="3" fill="#2b2b2b"/><circle cx="60" cy="104" r="3" fill="#2b2b2b"/><circle cx="60" cy="116" r="3" fill="#2b2b2b"/>
+ <rect x="35" y="72" width="50" height="10" rx="5" fill="#d6331f"/><rect x="35" y="76" width="50" height="2.5" fill="#f2f2f2" opacity=".7"/><path d="M72 80 L78 106 L88 104 L82 79Z" fill="#c42a18"/>
+ <ellipse cx="60" cy="36" rx="25" ry="5" fill="#222"/><rect x="46" y="12" width="28" height="24" rx="2" fill="#2b2b2b"/><rect x="46" y="27" width="28" height="6" fill="#d6331f"/>
+ <g class="eye"><circle cx="52" cy="50" r="3.2" fill="#111"/><circle cx="53" cy="49" r="1" fill="#fff"/></g><g class="eye"><circle cx="68" cy="50" r="3.2" fill="#111"/><circle cx="69" cy="49" r="1" fill="#fff"/></g>
+ <path d="M60 55 L80 59 L60 62Z" fill="#f08a1c"/><circle cx="46" cy="58" r="4" fill="#f4a3a3" opacity=".55"/><circle cx="74" cy="58" r="4" fill="#f4a3a3" opacity=".55"/>
+ <path class="m-n" d="M51 66 Q60 72 69 66" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+ <path class="m-h" d="M48 64 Q60 80 72 64Z" fill="#7a2a2a" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+ <path class="m-s" d="M51 72 Q60 64 69 72" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function mascot(kind,id,cls){
+ const attr=`class="${cls||(id?"mas":"ico")}"`+(id?` id="${id}"`:"");
+ if(kind==="winter")return snowman(attr);
+ if(kind==="fire")return person(attr,{sleeve:"#e8a317",
+  legs:`<rect x="40" y="120" width="17" height="12" fill="#2d3a4a"/><rect x="63" y="120" width="17" height="12" fill="#2d3a4a"/><rect x="37" y="128" width="22" height="7" rx="3" fill="#111"/><rect x="61" y="128" width="22" height="7" rx="3" fill="#111"/>`,
+  torso:`<rect x="36" y="80" width="48" height="44" rx="10" fill="#e8a317"/><rect x="36" y="99" width="48" height="5" fill="#dfe3e8"/><rect x="36" y="111" width="48" height="5" fill="#dfe3e8"/><path d="M60 82V124" stroke="#b97d0c" stroke-width="2"/><rect x="36" y="119" width="48" height="5" fill="#2d3a4a"/>`,
+  hat:`<path d="M36 52 Q34 20 60 20 Q86 20 84 52Z" fill="#d32f2f"/><rect x="55" y="9" width="10" height="14" rx="3" fill="#b71c1c"/><rect x="31" y="48" width="58" height="7" rx="3.5" fill="#a52020"/><circle cx="60" cy="35" r="6" fill="#ffd23f" stroke="#b8860b" stroke-width="1"/><path d="M60 31 L62 35 L60 39 L58 35Z" fill="#d32f2f"/>`});
+ if(kind==="water")return person(attr,{sleeve:"#d32f2f",
+  hold:`<g transform="translate(112,64)"><circle r="12" fill="none" stroke="#fff" stroke-width="7"/><circle r="12" fill="none" stroke="#e53935" stroke-width="7" stroke-dasharray="9.4 9.4"/></g>`,
+  legs:`<rect x="43" y="122" width="14" height="12" fill="#f6c9a0"/><rect x="63" y="122" width="14" height="12" fill="#f6c9a0"/><rect x="40" y="131" width="20" height="5" rx="2.5" fill="#f2f2f2"/><rect x="60" y="131" width="20" height="5" rx="2.5" fill="#f2f2f2"/>`,
+  torso:`<rect x="36" y="80" width="48" height="42" rx="10" fill="#d32f2f"/><rect x="36" y="112" width="48" height="12" fill="#1e6fd0"/><text x="60" y="102" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">СПАС</text><path d="M54 82 L60 96 L66 82" stroke="#fff" stroke-width="1.5" fill="none"/><rect x="57" y="94" width="6" height="4" rx="2" fill="#ffd23f"/>`,
+  hat:`<path d="M37 52 Q37 26 60 26 Q83 26 83 52Z" fill="#e53935"/><path d="M50 52 Q74 42 92 53 Q74 57 50 55Z" fill="#a52020"/><rect x="56" y="31" width="8" height="16" fill="#fff"/><rect x="52" y="35" width="16" height="8" fill="#fff"/>`});
+ if(kind==="road")return person(attr,{sleeve:"#3f5f86",
+  hold:`<path d="M107 78 L112 44" stroke="#222" stroke-width="5" stroke-linecap="round"/><path d="M107 78 L112 44" stroke="#fff" stroke-width="5" stroke-dasharray="6 6"/>`,
+  legs:`<rect x="41" y="120" width="17" height="12" fill="#2b3a4f"/><rect x="62" y="120" width="17" height="12" fill="#2b3a4f"/><rect x="38" y="129" width="22" height="6" rx="3" fill="#111"/><rect x="60" y="129" width="22" height="6" rx="3" fill="#111"/>`,
+  torso:`<rect x="36" y="80" width="48" height="44" rx="10" fill="#3f5f86"/><path d="M38 82 L52 82 L60 96 L68 82 L82 82 L82 122 L38 122Z" fill="#d4e600"/><rect x="38" y="100" width="44" height="5" fill="#dfe3e8"/><rect x="38" y="112" width="44" height="5" fill="#dfe3e8"/><rect x="38" y="119" width="44" height="5" fill="#222"/>`,
+  hat:`<circle cx="37" cy="61" r="4.5" fill="#f6c9a0" stroke="#d9a67a" stroke-width="1"/><circle cx="83" cy="61" r="4.5" fill="#f6c9a0" stroke="#d9a67a" stroke-width="1"/><path d="M38 45 Q38 22 60 22 Q82 22 82 45Z" fill="#5d7fa6"/><rect x="36" y="39" width="48" height="7" rx="1" fill="#26364d"/><path d="M40 46 Q60 52 80 46 L82 49 Q60 56 38 49Z" fill="#111"/><circle cx="60" cy="31" r="5" fill="#ffd23f" stroke="#b8860b" stroke-width="1"/><path d="M60 28 L61.5 31 L60 34 L58.5 31Z" fill="#d32f2f"/>`});
+ return snowman(attr);
+}
+function masc(){return mascot(cur,"mas")}
+const KEYS=Object.keys(BLOCKS);
+function isOpen(k){const n=KEYS.indexOf(k);if(n<=0)return true;const s=saved[KEYS[n-1]];return !!(s&&s.passed)}
+function menu(){
+ clearT();
+ setTheme("");
+ let h=`<h1>Безопасность: викторина</h1><p style="text-align:center">Выбери блок. Ответь правильно на 8 вопросов из 10, и блок будет пройден. Если пройдёшь все четыре, получишь награду.</p><div class="grid">`;
+ for(const k in BLOCKS){const b=BLOCKS[k],s=saved[k],p=saved._p&&saved._p[k],open=isOpen(k),prev=KEYS[KEYS.indexOf(k)-1];
+  h+=`<div class="bw"><button class="bl ${b.cls} ${s&&s.passed?"done":""} ${open?"":"locked"}" ${open?`onclick="start('${k}')"`:"disabled"}><span class="ic">${mascot(k)}</span>${open?b.name:"🔒 "+b.name}<small>${open?(p?"Продолжить: вопрос "+Math.min(p.idx+(p.done?1:0)+1,p.list.length)+" из "+p.list.length+(s?" · лучший: "+s.best:""):s?"Лучший результат: "+s.best+" из 10":"10 вопросов"):"Сначала пройди блок «"+BLOCKS[prev].name+"»"}</small></button>${open&&p?`<button class="btn sec rst" onclick="restartBlock('${k}')">↻ Начать блок заново</button>`:""}</div>`}
+ h+=`</div>`;
+ $("menu").innerHTML=h;go("menu");
+}
+let retry=false;
+function restartBlock(k){if(!confirm("Начать блок заново? Текущий прогресс в блоке пропадёт."))return;if(saved._p)delete saved._p[k];save();start(k,true)}
+function saveProg(){if(retry)return;(saved._p=saved._p||{})[cur]={list,idx,score,wrong,done:locked};save()}
+function start(k,fresh){
+ if(!isOpen(k))return;
+ cur=k;retry=false;
+ const p=!fresh&&saved._p&&saved._p[k];
+ if(p&&Array.isArray(p.list)&&p.list.length){
+  list=p.list;idx=p.idx||0;score=p.score||0;wrong=p.wrong||[];if(p.done)idx++;
+  setTheme(k);
+  if(idx>=list.length){finish();return}
+  render();return;
+ }
+ list=shuffle(Q.filter(q=>q.block===k)).map(q=>{const o=q.options.map((t,i)=>({t,ok:i===q.correct}));return{q:q.question,o:shuffle(o),e:q.explanation}});
+ idx=0;score=0;wrong=[];setTheme(k);render();
+}
+function render(){
+ clearT();locked=false;const d=list[idx];
+ let h=`<div class="top"><span>${BLOCKS[cur].name}${retry?" · ошибки":""}</span><span id="sc">Очки: ${score}</span></div>
+ <div class="top" style="font-weight:normal;font-size:16px"><span>Вопрос ${idx+1} из ${list.length}</span></div>
+ <div class="bar"><div id="pr" style="width:${idx/list.length*100}%"></div></div>${masc()}<h2>${d.q}</h2><div id="opts"></div>
+ <div id="fb" class="fb hidden"></div><button class="btn main hidden" id="nx" onclick="nextQ()"></button>
+ <button class="btn sec" onclick="menu()">В меню</button>`;
+ $("quiz").innerHTML=h;
+ const L=["А","Б","В","Г"];
+ d.o.forEach((o,i)=>{const b=document.createElement("button");b.className="btn";b.textContent=L[i]+") "+o.t;b.dataset.ok=o.ok;b.onclick=()=>answer(b,o);$("opts").appendChild(b)});
+ go("quiz");
+ saveProg();
+}
+function mood(m,id){
+ const mc=$(id||"mas");if(!mc)return;
+ mc.classList.remove("jump","sad","happy");void mc.getBoundingClientRect();
+ if(m==="h")mc.classList.add("jump","happy");else mc.classList.add("sad");
+}
+let soundOn=true;
+try{soundOn=localStorage.getItem("safety_sound")!=="off"}catch(e){}
+const ICON_ON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>';
+const ICON_OFF='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+function drawSnd(){const b=$("snd");b.innerHTML=soundOn?ICON_ON:ICON_OFF;b.setAttribute("aria-label",soundOn?"Звук включён. Выключить":"Звук выключен. Включить");b.setAttribute("aria-pressed",soundOn?"true":"false")}
+function toggleSnd(){soundOn=!soundOn;try{localStorage.setItem("safety_sound",soundOn?"on":"off")}catch(e){}drawSnd();if(soundOn)playOk()}
+let AC=null;
+function playOk(){
+ if(!soundOn)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const t=AC.currentTime;
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+   const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.11;
+   o.type="triangle";o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.38);
+   o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.42);
+  });
+ }catch(e){}
+}
+function playBad(){
+ if(!soundOn)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const t=AC.currentTime;
+  [[311.13,0],[233.08,.18]].forEach(([f,d])=>{
+   const o=AC.createOscillator(),g=AC.createGain(),s=t+d;
+   o.type="sine";o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*.9,s+.35);
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.22,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.42);
+   o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.46);
+  });
+ }catch(e){}
+}
+function answer(b,o){
+ if(locked)return;locked=true;const d=list[idx],card=$("quiz");
+ document.querySelectorAll("#opts .btn").forEach(x=>{x.disabled=true;if(x.dataset.ok==="true")x.classList.add("ok")});
+ const fb=$("fb");fb.classList.remove("hidden");
+ if(o.ok){playOk();score++;$("sc").textContent="Очки: "+score;fb.className="fb g";fb.textContent="Верно! "+d.e;mood("h");confetti(b,40)}
+ else{playBad();b.classList.add("bad");fb.className="fb r";fb.textContent="Неверно. "+d.e;mood("s");wrong.push({q:d.q,a:d.o.find(x=>x.ok).t,i:idx});
+  $("cold").classList.add("on");setTimeout(()=>$("cold").classList.remove("on"),700)}
+ $("pr").style.width=((idx+1)/list.length*100)+"%";
+ saveProg();
+ $("nx").textContent=idx===list.length-1?"Показать результат":"Дальше";$("nx").classList.remove("hidden");
+ autoNext(o.ok?3:10);
+ try{$("nx").scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+}
+let tmr=null;
+function clearT(){if(tmr){clearInterval(tmr);tmr=null}}
+function autoNext(sec){
+ clearT();let left=sec;const lab=idx===list.length-1?"Показать результат":"Дальше";
+ $("nx").textContent=lab;
+ tmr=setInterval(()=>{left--;if(left<=0)nextQ()},1000);
+}
+function nextQ(){clearT();idx++;if(idx>=list.length)finish();else render()}
+function retryErrors(){
+ const ws=wrong.filter(w=>typeof w.i==="number"&&list[w.i]);if(!ws.length)return;
+ list=ws.map(w=>{const d=list[w.i];return{q:d.q,o:shuffle(d.o),e:d.e}});
+ retry=true;idx=0;score=0;wrong=[];setTheme(cur);render();
+}
+function finishRetry(){
+ const n=list.length,ok=score===n;
+ let h=`${mascot(cur,"mas2")}<h1>${ok?"Все ошибки исправлены!":"Почти получилось"}</h1><p style="text-align:center">Правильных ответов: ${score} из ${n}.</p>`;
+ if(wrong.length){h+=`<h2>Ещё стоит повторить</h2>`+wrong.map(w=>`<div class="err">${w.q}<br>Верно: ${w.a}</div>`).join("")+`<button class="btn main" onclick="retryErrors()">Повторить ошибки ещё раз</button>`}
+ h+=`<button class="btn ${wrong.length?"sec":"main"}" onclick="start('${cur}',true)">Начать блок заново</button><button class="btn sec" onclick="menu()">В меню</button>`;
+ $("result").innerHTML=h;go("result");setTimeout(()=>mood(ok?"h":"s","mas2"),400);
+}
+function finish(){
+ if(retry){finishRetry();return}
+ const ok=score>=PASS,s=saved[cur]||{best:0,passed:false};
+ s.best=Math.max(s.best,score);s.passed=s.passed||ok;saved[cur]=s;if(saved._p)delete saved._p[cur];save();
+ const st=score>=9?3:score>=8?2:score>=5?1:0;
+ let h=`${mascot(cur,"mas2")}<div class="stars">${"★".repeat(st)+"☆".repeat(3-st)}</div><h1>${ok?"Блок пройден!":"Попробуй ещё раз"}</h1><p style="text-align:center">Правильных ответов: ${score} из ${list.length}. ${ok?"":"Для прохождения нужно "+PASS+"."}</p>`;
+ if(wrong.length){h+=`<h2>Вопросы с ошибками</h2>`+wrong.map(w=>`<div class="err">${w.q}<br>Верно: ${w.a}</div>`).join("")}
+ const canRetry=wrong.some(w=>typeof w.i==="number");
+ if(canRetry)h+=`<button class="btn main" onclick="retryErrors()">Повторить ошибки</button>`;
+ h+=`<button class="btn ${canRetry?"sec":"main"}" onclick="start('${cur}',true)">Начать блок заново</button><button class="btn sec" onclick="menu()">В меню</button>`;
+ if(ok)h+=`<button class="btn sec" onclick="fireworks(5500)">Салют ещё раз</button>`;
+ $("result").innerHTML=h;go("result");setTimeout(()=>mood(ok?"h":"s","mas2"),400);
+ if(ok){setTimeout(()=>fireworks(5500),400);if(Object.keys(BLOCKS).every(k=>saved[k]&&saved[k].passed)){
+  $("result").insertAdjacentHTML("beforeend",`<button class="btn main" onclick="finalScreen()">Получить награду</button>`)}}
+}
+function finalScreen(){
+ setTheme("winter");
+ $("final").innerHTML=`<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">${Object.keys(BLOCKS).map(k=>mascot(k,false,"mas happy")).join("")}</div><div class="stars">★★★</div><h1>Знаток безопасности</h1><p style="text-align:center">Ты прошёл все четыре блока: пожарная безопасность, вода, зима и дорога. Правила, которые ты узнал, помогают беречь себя и других.</p><button class="btn sec" onclick="menu()">В меню</button>`;
+ go("final");setTimeout(()=>{fireworks(9000,true)},400);
+}
+/* салют и конфетти */
+const fc=$("fw"),fx=fc.getContext("2d"),cc=$("cf"),cx2=cc.getContext("2d"),sc2=$("snow"),sx=sc2.getContext("2d");
+function rs(){[fc,cc,sc2].forEach(c=>{c.width=innerWidth;c.height=innerHeight})}
+addEventListener("resize",rs);rs();
+const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const MOB=matchMedia("(max-width:700px)").matches||matchMedia("(pointer:coarse)").matches;
+let curTheme="";
+const PAR=()=>innerWidth/innerHeight<.85?"xMidYMax meet":"xMidYMax slice";
+let rockets=[],sparks=[],fwEnd=0,fwRun=false,fwBig=false;
+function fireworks(ms,big){if(RM())return;fwEnd=performance.now()+ms;fwBig=!!big;if(!fwRun){fwRun=true;requestAnimationFrame(fwLoop)}}
+function launch(){const H=fc.height*(.5+Math.random()*.32);rockets.push({x:fc.width*(.12+Math.random()*.76),y:fc.height+10,px:0,py:0,vx:(Math.random()-.5)*1.1,vy:-Math.sqrt(2*.12*H),h:Math.random()*360})}
+function boom(r){
+ const n=MOB?(fwBig?90:60):(fwBig?130:90),ring=Math.random()<.35,pal=[r.h,(r.h+45)%360];
+ for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.05,s=ring?4.2:1.5+Math.random()*4.2;
+  sparks.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.008+Math.random()*.01,h:pal[i%2],t:0})}
+}
+function fwLoop(t){
+ fx.globalCompositeOperation="destination-out";fx.fillStyle="rgba(0,0,0,.16)";fx.fillRect(0,0,fc.width,fc.height);
+ fx.globalCompositeOperation="lighter";fx.lineCap="round";
+ if(t<fwEnd&&Math.random()<(fwBig?.12:.06))launch();
+ rockets=rockets.filter(r=>{r.px=r.x;r.py=r.y;r.x+=r.vx;r.y+=r.vy;r.vy+=.12;
+  sparks.push({x:r.x,y:r.y,px:r.px,py:r.py,vx:(Math.random()-.5)*.6,vy:Math.random()*.8,l:.5,d:.04,h:40,t:1});
+  if(r.vy>-1.2){boom(r);return false}return true});
+ sparks=sparks.filter(p=>{p.px=p.x;p.py=p.y;p.x+=p.vx;p.y+=p.vy;if(!p.t){p.vx*=.975;p.vy=p.vy*.975+.05}p.l-=p.d;if(p.l<=0)return false;
+  const f=p.t?1:(.6+Math.random()*.4);fx.strokeStyle=`hsla(${p.h},100%,${p.t?80:65}%,${p.l*f})`;fx.lineWidth=p.t?1.5:2.2;fx.beginPath();fx.moveTo(p.px,p.py);fx.lineTo(p.x,p.y);fx.stroke();return true});
+ if(t<fwEnd||sparks.length||rockets.length)requestAnimationFrame(fwLoop);else{fwRun=false;fx.clearRect(0,0,fc.width,fc.height)}
+}
+let conf=[],cfRun=false;
+function confetti(el,n){
+ if(RM())return;
+ if(MOB)n=Math.round(n*.6);
+ const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,col=["#e8542f","#ffd23f","#2fa86a","#3b9cff","#ffffff","#ff6fb1"];
+ for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,s=5+Math.random()*9;
+  conf.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:6+Math.random()*6,h:4+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*.4,ph:Math.random()*6,c:col[i%col.length],l:1})}
+ if(!cfRun){cfRun=true;requestAnimationFrame(cfLoop)}
+}
+function cfLoop(){
+ cx2.clearRect(0,0,cc.width,cc.height);
+ conf=conf.filter(p=>{p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.ph)*.6;p.y+=p.vy;p.rot+=p.vr;p.ph+=.12;p.l-=.006;
+  if(p.l<=0||p.y>cc.height+20)return false;
+  cx2.save();cx2.translate(p.x,p.y);cx2.rotate(p.rot);cx2.scale(1,Math.cos(p.ph));cx2.globalAlpha=Math.min(1,p.l*2);cx2.fillStyle=p.c;cx2.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx2.restore();return true});
+ if(conf.length)requestAnimationFrame(cfLoop);else cfRun=false;
+}
+/* снег с глубиной */
+let snowOn=false,fl=[],lt=0;
+for(let i=0;i<(MOB?70:140);i++){const z=Math.random();fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z,r:.8+z*3.2,s:.4+z*1.8,p:Math.random()*6})}
+(function tick(t){
+ const dt=Math.min(40,t-lt)/16.7;lt=t;sx.clearRect(0,0,sc2.width,sc2.height);
+ if(snowOn&&!RM()){const wind=Math.sin(t/4000)*.6;sx.fillStyle="#fff";
+  fl.forEach(p=>{p.y+=p.s*dt;p.p+=.012*dt;p.x+=(Math.sin(p.p)*.5+wind*p.z+.1)*dt;
+   if(p.y>sc2.height+5){p.y=-5;p.x=Math.random()*sc2.width}if(p.x>sc2.width+5)p.x=-5;if(p.x<-5)p.x=sc2.width+5;
+   sx.globalAlpha=.4+p.z*.6;sx.beginPath();sx.arc(p.x,p.y,p.r,0,7);sx.fill()});sx.globalAlpha=1}
+ requestAnimationFrame(tick)})(0);
+/* фоны */
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+const DEFS=`<defs><filter id="b14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter><filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<radialGradient id="glowO"><stop offset="0" stop-color="#ffb347" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowY"><stop offset="0" stop-color="#fff2a8" stop-opacity=".9"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8" stop-opacity=".5"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb6e8"/><stop offset="1" stop-color="#0a5e9c"/></linearGradient>
+<linearGradient id="sandg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d9a0"/><stop offset="1" stop-color="#d9b877"/></linearGradient>
+<linearGradient id="firg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#103b27"/><stop offset=".55" stop-color="#1d5a3a"/><stop offset="1" stop-color="#2f8056"/></linearGradient>
+<linearGradient id="roadg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a505a"/><stop offset="1" stop-color="#2e333b"/></linearGradient></defs>`;
+function flame(x,y,sc,d,dur){return `<g transform="translate(${x},${y}) scale(${sc})"><g class="fk" style="animation-duration:${dur}s;animation-delay:${d}s"><path d="M0 0 C-26 -10 -30 -50 -10 -80 C-8 -62 0 -58 4 -70 C20 -50 30 -20 18 -6 C12 0 6 2 0 0Z" fill="#ff5a1a"/><path d="M0 0 C-16 -6 -18 -34 -4 -52 C-2 -40 4 -38 8 -46 C16 -30 18 -12 10 -4Z" fill="#ffa21f"/><path d="M0 0 C-8 -4 -9 -18 0 -28 C8 -18 8 -4 0 0Z" fill="#ffe27a"/></g></g>`}
+function wheel(x,y,r){return `<g transform="translate(${x},${y})"><circle r="${r}" fill="#1c1c1c"/><g class="wh"><circle r="${r*.55}" fill="#9a9a9a"/><path d="M${-r*.5} 0H${r*.5}M0 ${-r*.5}V${r*.5}" stroke="#555" stroke-width="3"/></g><circle r="${r*.14}" fill="#333"/></g>`}
+function cloud(x,y,sc,dur,del){return `<g class="cloud" style="animation-duration:${dur}s;animation-delay:${del}s"><g transform="translate(${x},${y}) scale(${sc})" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="40" ry="14"/><ellipse cx="-18" cy="-10" rx="22" ry="14"/><ellipse cx="14" cy="-14" rx="26" ry="16"/></g></g>`}
+function wavePath(y,a){let d=`M0 ${y} Q50 ${y-a} 100 ${y}`;for(let x=200;x<=1800;x+=100)d+=` T${x} ${y}`;return d+` V400 H0Z`}
+function fir(x,y,sc,lights,r){let g=`<g transform="translate(${x},${y}) scale(${sc})"><rect x="-6" y="-8" width="12" height="16" fill="#5a3a22"/>`;
+ [[0,-70,34,1],[0,-38,44,1],[0,-4,54,1]].forEach(([cx,cy,w])=>{g+=`<polygon points="${cx},${cy-34} ${cx-w},${cy+14} ${cx+w},${cy+14}" fill="#1f5a3c"/><path d="M${cx-w*.6} ${cy-8} Q${cx} ${cy+2} ${cx+w*.6} ${cy-8} L${cx+w*.78} ${cy+8} Q${cx} ${cy+16} ${cx-w*.78} ${cy+8}Z" fill="#fff" opacity=".9"/>`});
+ if(lights)for(let i=0;i<9;i++){g+=`<circle class="gl" style="animation-delay:${(r()*2).toFixed(2)}s" cx="${(r()*70-35).toFixed(0)}" cy="${(-70+r()*70).toFixed(0)}" r="3" fill="${["#ff5252","#ffd740","#40c4ff","#69f0ae"][i%4]}"/>`}
+ return g+`</g>`}
+function fir2(x,y,sc,r,lights){
+ let g=`<g transform="translate(${x},${y}) scale(${sc})"><ellipse cx="0" cy="6" rx="64" ry="9" fill="#e9f1fb"/><g class="sway"><rect x="-7" y="-16" width="14" height="24" fill="#4a2f1b"/><rect x="-7" y="-16" width="5" height="24" fill="#33200f"/>`;
+ const T=7,m=4;
+ for(let k=T-1;k>=0;k--){
+  const top=-196+k*27,hw=15+k*10.5,bot=top+60,ys=[],xs=[];
+  for(let j=1;j<=m;j++){const t=j/m;xs.push(hw*t*(.92+r()*.16));ys.push(top-14+(bot-top+14)*t+(r()*4-2))}
+  let d=`M0 ${top-18}`;
+  for(let j=0;j<m;j++){d+=` L${-xs[j].toFixed(1)} ${ys[j].toFixed(1)}`;if(j<m-1)d+=` L${(-xs[j]*.66).toFixed(1)} ${(ys[j]+5).toFixed(1)}`}
+  const n=5;for(let i=1;i<=n;i++){const xe=-xs[m-1]+2*xs[m-1]*i/n,xc=-xs[m-1]+2*xs[m-1]*(i-.5)/n;d+=` Q${xc.toFixed(1)} ${(bot+11).toFixed(1)} ${xe.toFixed(1)} ${(bot+(i<n?1:0)).toFixed(1)}`}
+  for(let j=m-2;j>=0;j--){d+=` L${(xs[j]*.66).toFixed(1)} ${(ys[j]+5).toFixed(1)} L${xs[j].toFixed(1)} ${ys[j].toFixed(1)}`}
+  d+="Z";
+  g+=`<path d="${d}" fill="url(#firg)"/><path d="${d}" fill="none" stroke="#0e3322" stroke-width="1" opacity=".5"/>`;
+  for(let j=0;j<m;j++){const s1=4+r()*5;
+   g+=`<ellipse cx="${(-xs[j]*.86).toFixed(1)}" cy="${(ys[j]-2).toFixed(1)}" rx="${s1.toFixed(1)}" ry="${(s1*.4).toFixed(1)}" fill="#f6faff" opacity=".95"/><ellipse cx="${(xs[j]*.86).toFixed(1)}" cy="${(ys[j]-2).toFixed(1)}" rx="${(s1*.8).toFixed(1)}" ry="${(s1*.35).toFixed(1)}" fill="#f6faff" opacity=".95"/>`}
+  g+=`<path d="M${(-xs[1]*.5).toFixed(1)} ${(ys[1]-4).toFixed(1)} Q0 ${(top+2).toFixed(1)} ${(xs[1]*.5).toFixed(1)} ${(ys[1]-4).toFixed(1)} Q0 ${(top+14).toFixed(1)} ${(-xs[1]*.5).toFixed(1)} ${(ys[1]-4).toFixed(1)}Z" fill="#f6faff" opacity=".75"/>`;
+ }
+ g+=`<path d="M0 -218 L-4 -200 L4 -200Z" fill="#f6faff"/>`;
+ if(lights)for(let i=0;i<10;i++){g+=`<circle class="gl" style="animation-delay:${(r()*2).toFixed(2)}s" cx="${(r()*70-35).toFixed(0)}" cy="${(-170+r()*150).toFixed(0)}" r="2.6" fill="${["#ff5252","#ffd740","#40c4ff","#69f0ae"][i%4]}"/>`}
+ return g+`</g></g>`;
+}
+function scene(t){
+ let s="";const r=rnd(7);
+ if(t==="fire"){
+  s+=`<ellipse class="glow" cx="860" cy="240" rx="300" ry="190" fill="url(#glowO)"/>`;
+  s+=`<rect x="0" y="230" width="70" height="130" fill="#4a2f35"/><rect x="540" y="205" width="100" height="155" fill="#4a2f35"/><rect x="1060" y="220" width="140" height="140" fill="#4a2f35"/>`;
+  s+=`<rect x="720" y="170" width="280" height="190" fill="#5b3a3a"/><polygon points="700,172 860,92 1020,172" fill="#3a2424"/><rect x="940" y="112" width="26" height="50" fill="#3a2424"/>`;
+  [[750,196],[830,196],[910,196],[750,270],[910,270]].forEach(([x,y],i)=>{s+=`<rect x="${x}" y="${y}" width="46" height="52" fill="#ffb347" class="wf" style="animation-delay:${i*.13}s"/><path d="M${x+23} ${y}V${y+52}M${x} ${y+26}H${x+46}" stroke="#3a2424" stroke-width="3"/>`});
+  s+=`<rect x="830" y="268" width="50" height="92" fill="#2a1c1c"/>`;
+  for(let i=0;i<5;i++)s+=`<circle class="sm" style="animation-delay:${i*1.2}s" cx="${850+i*6}" cy="96" r="26" fill="#3d3d3d" filter="url(#b14)"/>`;
+  s+=flame(773,250,.9,0,.7)+flame(853,250,.8,.2,.9)+flame(933,250,.9,.1,.75)+flame(773,196,.7,.3,.6)+flame(933,196,.7,.15,.85)+flame(860,104,1.5,.2,.9)+flame(790,140,1.1,.4,.8)+flame(930,140,1.0,.05,.7);
+  s+=`<rect y="340" width="1200" height="60" fill="#33363c"/><rect y="336" width="1200" height="6" fill="#8a8f98"/>`;
+  for(let x=30;x<1200;x+=120)s+=`<rect x="${x}" y="376" width="60" height="5" fill="#d9d9d9" opacity=".7"/>`;
+  s+=`<path class="stream" d="M310 270 Q520 130 735 235" stroke="#cfefff" stroke-width="6" fill="none" stroke-dasharray="16 12" stroke-linecap="round"/>`;
+  s+=`<g class="vib"><g transform="translate(60,262)"><rect y="-16" x="8" width="150" height="6" rx="2" fill="#b0b0b0"/><path d="M8 -10V0M158 -10V0" stroke="#888" stroke-width="3"/>`;
+  for(let x=20;x<158;x+=14)s+=`<path d="M${x} -16V-10" stroke="#888" stroke-width="2"/>`;
+  s+=`<rect width="172" height="78" rx="5" fill="#d32f2f"/><rect y="34" width="172" height="8" fill="#fff"/><rect x="10" y="48" width="48" height="24" rx="3" fill="#b71c1c"/><rect x="64" y="48" width="48" height="24" rx="3" fill="#b71c1c"/><rect x="118" y="48" width="44" height="24" rx="3" fill="#b71c1c"/><text x="14" y="28" font-size="20" font-weight="bold" fill="#fff" font-family="Arial">101</text>`;
+  s+=`<rect x="172" y="-14" width="84" height="92" rx="9" fill="#d32f2f"/><polygon points="184,-4 242,-4 248,28 184,28" fill="#bfe3f5"/><rect x="252" y="50" width="12" height="22" fill="#888"/><circle cx="254" cy="40" r="6" fill="#ffe27a"/><rect x="192" y="-24" width="46" height="9" rx="3" fill="#333"/><circle class="lr" cx="203" cy="-20" r="6" fill="#ff3030"/><circle class="lq" cx="227" cy="-20" r="6" fill="#3070ff"/>`;
+  s+=wheel(52,80,22)+wheel(210,80,22)+`</g></g>`;
+  s+=`<g transform="translate(440,318)"><rect x="-10" y="0" width="20" height="30" rx="4" fill="#c62828"/><rect x="-14" y="-6" width="28" height="10" rx="4" fill="#c62828"/><rect x="-16" y="12" width="32" height="6" fill="#a31f1f"/></g>`;
+ }else if(t==="water"){
+  s+=`<circle class="sunp" cx="980" cy="70" r="120" fill="url(#glowY)"/><circle cx="980" cy="70" r="34" fill="#fff6c2"/>`;
+  s+=cloud(200,60,1.2,140,-30)+cloud(600,40,1,110,-70)+cloud(900,90,.8,160,-100);
+  s+=`<rect y="170" width="1200" height="180" fill="url(#sea)"/>`;
+  for(let i=0;i<16;i++)s+=`<ellipse class="spk" style="animation-delay:${(r()*2.5).toFixed(2)}s" cx="${(r()*1150).toFixed(0)}" cy="${(185+r()*110).toFixed(0)}" rx="${(5+r()*8).toFixed(0)}" ry="1.6" fill="#fff"/>`;
+  s+=`<g class="boat"><g transform="translate(300,150)"><path d="M0 28 L70 28 L58 44 L12 44Z" fill="#8b3a2b"/><path d="M35 28V-34" stroke="#444" stroke-width="3"/><polygon points="38,-30 38,22 70,22" fill="#fff"/><polygon points="32,-24 32,22 6,22" fill="#ffd9d9"/></g></g>`;
+  s+=`<path class="wv1" d="${wavePath(205,7)}" fill="#6ed0f2" opacity=".5"/>`;
+  [[620,250],[780,268]].forEach(([x,y])=>{s+=`<g class="buoy"><g transform="translate(${x},${y})"><ellipse cx="0" cy="12" rx="14" ry="4" fill="#0a5e9c" opacity=".5"/><path d="M-10 10 L-7 -14 H7 L10 10Z" fill="#e53935"/><rect x="-9" y="-4" width="18" height="6" fill="#fff"/><circle cy="-18" r="4" fill="#ffeb3b"/></g></g>`});
+  s+=`<path class="wv2" d="${wavePath(240,10)}" fill="#2a9bd6" opacity=".55"/><path class="wv3" d="${wavePath(285,13)}" fill="#1478b5" opacity=".6"/>`;
+  s+=`<path d="M0 330 Q300 305 600 326 T1200 316 V400 H0Z" fill="url(#sandg)"/><path class="foam" d="M0 330 Q300 305 600 326 T1200 316" fill="none" stroke="#fff" stroke-width="6" opacity=".85"/>`;
+  s+=`<g transform="translate(1010,170)"><path d="M0 130L12 50M80 130L68 50" stroke="#7a5230" stroke-width="6"/><path d="M12 90H68" stroke="#7a5230" stroke-width="4"/><rect x="2" y="44" width="76" height="10" fill="#9b6a3a"/><rect x="12" y="6" width="56" height="38" fill="#f5f0e6"/><rect x="20" y="14" width="40" height="18" fill="#9fd4f0"/><polygon points="6,6 40,-16 74,6" fill="#e53935"/><path d="M40 -16V-48" stroke="#444" stroke-width="3"/><path class="flag" d="M41 -48 L66 -42 L41 -34Z" fill="#e53935"/></g>`;
+  s+=`<g transform="translate(150,340)"><path d="M0 0L-4 -60" stroke="#6b4423" stroke-width="4"/><path d="M-4 -60 Q-60 -62 -62 -34 Q-34 -44 -4 -40 Q26 -44 54 -34 Q52 -62 -4 -60Z" fill="#e53935"/><path d="M-4 -60 Q-30 -60 -34 -38 Q-18 -42 -4 -40Z" fill="#fff"/></g>`;
+  s+=`<g transform="translate(300,365)"><circle r="20" fill="none" stroke="#fff" stroke-width="9"/><circle r="20" fill="none" stroke="#e53935" stroke-width="9" stroke-dasharray="15.7 15.7"/></g>`;
+ }else if(t==="winter"){
+  s+=`<circle cx="1080" cy="58" r="70" fill="url(#glowY)" opacity=".6"/><circle cx="1080" cy="58" r="30" fill="#fff8d6"/>`;
+  for(let i=0;i<18;i++)s+=`<circle class="star" style="animation-delay:${(r()*2).toFixed(2)}s" cx="${(r()*1200).toFixed(0)}" cy="${(r()*120).toFixed(0)}" r="${(1+r()*1.5).toFixed(1)}" fill="#fff"/>`;
+  [[20,200,90],[140,170,110],[300,210,100],[430,180,120],[590,205,100],[720,170,110],[860,195,100],[980,175,120],[1100,200,100]].forEach(([x,y,w])=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${360-y}" fill="#2a4a7a" opacity=".75"/>`});
+  [[0,120,110,"#22406e"],[100,70,90,"#2b4f85"],[185,150,120,"#1c3961"],[300,95,100,"#2b4f85"],[395,170,130,"#22406e"],[520,100,95,"#1c3961"],[610,140,120,"#2b4f85"],[725,85,100,"#22406e"],[820,160,125,"#1c3961"],[940,110,100,"#2b4f85"],[1035,145,165,"#22406e"]].forEach(([x,h,w,c],k)=>{
+   const y=350-h-30;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h+30}" fill="${c}"/><path d="M${x-4} ${y} L${x+w/2} ${y-20} L${x+w+4} ${y}Z" fill="#f4f8ff"/><rect x="${x+w-28}" y="${y-22}" width="12" height="20" fill="#3a2a2a"/><rect x="${x+w-30}" y="${y-26}" width="16" height="5" fill="#fff"/>`;
+   if(k%3===0)for(let i=0;i<3;i++)s+=`<circle class="sm" style="animation-delay:${i*2+k*.5}s" cx="${x+w-22}" cy="${y-28}" r="9" fill="#e8eef7" filter="url(#b4)"/>`;
+   for(let wy=y+14;wy<330;wy+=26)for(let wx=x+10;wx<x+w-14;wx+=24)if(r()<.62)s+=`<rect class="win" style="animation-delay:${(r()*3).toFixed(1)}s" x="${wx}" y="${wy}" width="12" height="15" fill="${r()<.2?"#ffb86b":"#ffd966"}"/>`});
+  s+=`<path d="M0 340 Q150 322 300 340 T600 338 T900 340 T1200 336 V400 H0Z" fill="#f3f8ff"/><rect y="372" width="1200" height="28" fill="#d6e2f2"/>`;
+  s+=fir2(150,356,.5,r,false)+fir2(1050,356,.5,r,false)+fir2(70,352,.82,r,true)+fir2(570,352,.62,r,true)+fir2(1135,352,.88,r,true);
+  [260,700,1000].forEach((x,i)=>{s+=`<polygon class="lampfl" points="${x-10},300 ${x+10},300 ${x+46},370 ${x-46},370" fill="url(#lamp)"/><rect x="${x-2}" y="298" width="4" height="72" fill="#222"/><circle cx="${x}" cy="296" r="7" fill="#fff2a8"/><circle class="lampfl" cx="${x}" cy="296" r="24" fill="url(#glowY)"/>`});
+ }else if(t==="road"){
+  s+=cloud(300,50,1.2,150,-40)+cloud(800,80,1,120,-90);
+  [[0,160,110,"#9fb0c4"],[110,120,90,"#b4c3d4"],[200,180,120,"#98a9bf"],[320,140,100,"#b4c3d4"],[420,170,130,"#9fb0c4"],[550,130,100,"#b9c7d8"],[650,175,120,"#98a9bf"],[770,135,100,"#b4c3d4"],[870,165,130,"#9fb0c4"],[1000,125,90,"#b9c7d8"],[1090,170,110,"#98a9bf"]].forEach(([x,y,w,c])=>{
+   s+=`<rect x="${x}" y="${y}" width="${w}" height="${300-y}" fill="${c}"/>`;
+   for(let wy=y+12;wy<280;wy+=24)for(let wx=x+10;wx<x+w-14;wx+=22)s+=`<rect x="${wx}" y="${wy}" width="11" height="13" fill="${r()<.35?"#fff3b0":"#dbe7f3"}" opacity=".9"/>`});
+  [70,380,740,1130].forEach(x=>{s+=`<rect x="${x-3}" y="248" width="6" height="52" fill="#6b4423"/><circle cx="${x}" cy="232" r="26" fill="#3f9a5a"/><circle cx="${x-14}" cy="244" r="18" fill="#4aa866"/><circle cx="${x+14}" cy="244" r="18" fill="#4aa866"/>`});
+  s+=`<rect y="296" width="1200" height="34" fill="#c9ced6"/><rect y="326" width="1200" height="6" fill="#9aa1ab"/><rect y="332" width="1200" height="68" fill="url(#roadg)"/>`;
+  for(let x=10;x<1200;x+=110)s+=`<rect x="${x}" y="366" width="60" height="5" fill="#f2f2f2" opacity=".9"/>`;
+  for(let i=0;i<7;i++)s+=`<rect x="${520+i*26}" y="334" width="14" height="64" fill="#fff" opacity=".95"/>`;
+  s+=`<g transform="translate(470,0)"><rect x="-2" y="210" width="5" height="90" fill="#555"/><rect x="-28" y="176" width="56" height="56" rx="7" fill="#1e6fd0"/><polygon points="0,184 -20,222 20,222" fill="#fff"/><circle cx="0" cy="198" r="4" fill="#1e6fd0"/><path d="M0 202V212M0 205L-5 210M0 205L5 210M0 212L-4 220M0 212L4 220" stroke="#1e6fd0" stroke-width="2.5" stroke-linecap="round"/></g>`;
+  s+=`<g transform="translate(210,120)"><rect x="-3" y="96" width="6" height="100" fill="#444"/><rect x="-12" y="188" width="24" height="8" rx="2" fill="#333"/><rect x="-6" y="-9" width="12" height="9" rx="2" fill="#444"/><rect x="-22" y="-4" width="44" height="104" rx="11" fill="#333"/><rect x="-18" y="0" width="36" height="96" rx="8" fill="#222"/>`;
+  [[16,"tl1","#e53935"],[48,"tl2","#fdd835"],[80,"tl3","#43a047"]].forEach(([y,c,f])=>{s+=`<circle cx="0" cy="${y}" r="12" fill="#111"/><circle class="${c}" cx="0" cy="${y}" r="11" fill="${f}"/><path d="M-15 ${y-5}Q0 ${y-21} 15 ${y-5}L12 ${y-8}Q0 ${y-16} -12 ${y-8}Z" fill="#111"/>`});
+  s+=`</g>`;
+  s+=`<g class="drive" style="animation-duration:16s"><g transform="translate(0,300)"><path d="M0 40 L0 24 Q0 18 8 16 L40 12 L62 -6 Q66 -10 74 -10 L120 -10 Q128 -10 134 -4 L150 12 L180 16 Q190 18 190 26 L190 40Z" fill="#2f80ed"/><path d="M52 10 L68 -2 L96 -2 L96 10Z M104 10 L104 -2 L122 -2 L136 10Z" fill="#cfe9ff"/><circle cx="184" cy="26" r="5" fill="#fff3a0"/><rect x="2" y="28" width="8" height="6" fill="#e53935"/>${wheel(40,42,17)}${wheel(150,42,17)}</g></g>`;
+  s+=`<g class="drive" style="animation-duration:26s;animation-delay:-11s"><g transform="translate(0,282)"><rect width="250" height="76" rx="10" fill="#f6b800"/><rect y="40" width="250" height="8" fill="#e08a00"/>`;
+  for(let x=14;x<200;x+=44)s+=`<rect x="${x}" y="10" width="34" height="26" rx="3" fill="#cfe9ff"/>`;
+  s+=`<rect x="208" y="10" width="34" height="38" rx="3" fill="#cfe9ff"/><circle cx="244" cy="58" r="5" fill="#fff3a0"/>${wheel(55,76,17)}${wheel(195,76,17)}</g></g>`;
+ }else if(!t){
+  s+=`<circle class="sunp" cx="170" cy="120" r="150" fill="url(#glowY)"/><circle cx="170" cy="120" r="30" fill="#fff6c2"/>`+cloud(450,50,1.3,150,-40)+cloud(900,90,1,120,-90)+cloud(120,40,.9,170,-120);
+  s+=`<path d="M0 250 Q220 170 440 235 T900 220 T1200 205 V340 H0Z" fill="#9cc4e4" opacity=".7"/>`;
+  [[330,150,70],[400,110,60],[462,170,80],[720,120,70],[790,160,90],[890,100,60]].forEach(([x,y,w])=>{
+   s+=`<rect x="${x}" y="${y+60}" width="${w}" height="${280-y-60+50}" fill="#b9cfe6"/>`;
+   for(let wy=y+72;wy<320;wy+=22)for(let wx=x+8;wx<x+w-12;wx+=20)s+=`<rect x="${wx}" y="${wy}" width="9" height="12" fill="${r()<.4?"#fff3b0":"#dce8f5"}"/>`});
+  s+=`<g transform="translate(40,176)"><rect x="-12" y="158" width="274" height="9" rx="2" fill="#8a8f98"/><rect x="190" y="-20" width="60" height="70" fill="#c23a1a"/><polygon points="184,-20 220,-46 256,-20" fill="#8e2410"/><circle cx="220" cy="8" r="15" fill="#fff" stroke="#8e2410" stroke-width="2"/><path d="M220 8V-2M220 8L227 12" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle class="lr" cx="220" cy="-50" r="5" fill="#ff3030"/><rect x="211" y="27" width="18" height="14" rx="2" fill="#bfe3f5" stroke="#8e2410" stroke-width="2"/><path d="M220 27V41" stroke="#8e2410" stroke-width="2"/><rect y="40" width="250" height="120" fill="#d6431f"/><rect x="-8" y="30" width="266" height="14" fill="#a52a12"/><polygon points="-8,30 22,4 152,4 184,30" fill="#8e2410"/><path d="M22 4H152" stroke="#6d1a0b" stroke-width="3"/><path d="M6 20H170M14 12H162" stroke="#a33018" stroke-width="2"/><path d="M87 4V-22" stroke="#444" stroke-width="2"/><rect x="88" y="-22" width="18" height="4" fill="#fff"/><rect x="88" y="-18" width="18" height="4" fill="#1e5bc6"/><rect x="88" y="-14" width="18" height="4" fill="#d32f2f"/><rect x="36" y="50" width="178" height="22" rx="3" fill="#fff"/><text x="125" y="66" font-size="13" font-weight="bold" fill="#a52a12" text-anchor="middle" font-family="Arial">ПОЖАРНАЯ ЧАСТЬ</text>`;
+  for(let i=0;i<3;i++){const x=14+i*76;s+=`<path d="M${x-4} 160V92Q${x-4} 78 ${x+10} 78H${x+54}Q${x+68} 78 ${x+68} 92V160Z" fill="#8e2410"/><rect x="${x}" y="82" width="64" height="78" fill="#e9edf2"/>`;for(let y=90;y<160;y+=9)s+=`<rect x="${x}" y="${y}" width="64" height="2" fill="#c3cad3"/>`;s+=`<rect x="${x+22}" y="148" width="20" height="5" rx="2" fill="#666"/><rect x="${x}" y="82" width="64" height="5" fill="#c3cad3"/>`}
+  s+=`</g>`;
+  s+=`<ellipse cx="1010" cy="326" rx="184" ry="26" fill="#e3cf9c"/><ellipse cx="1010" cy="324" rx="168" ry="21" fill="url(#sea)"/>`;
+  [[960,322],[1040,326],[1000,330]].forEach(([x,y],i)=>{s+=`<ellipse class="rip" style="animation-delay:${i*1.3}s" cx="${x}" cy="${y}" rx="30" ry="6" stroke="#fff" stroke-width="2"/>`});
+  s+=`<g class="buoy"><g transform="translate(1060,318)"><path d="M-8 8 L-6 -10 H6 L8 8Z" fill="#e53935"/><rect x="-7" y="-3" width="14" height="5" fill="#fff"/></g></g>`;
+  s+=`<g transform="translate(850,0)"><rect x="-2" y="268" width="5" height="64" fill="#7a5230"/><g transform="translate(0,278)"><circle r="14" fill="none" stroke="#fff" stroke-width="8"/><circle r="14" fill="none" stroke="#e53935" stroke-width="8" stroke-dasharray="11 11"/></g></g>`;
+  [[330,300],[745,298]].forEach(([x,y])=>{s+=`<rect x="${x-3}" y="${y}" width="6" height="34" fill="#6b4423"/><circle cx="${x}" cy="${y-12}" r="24" fill="#3f9a5a"/><circle cx="${x-13}" cy="${y-2}" r="16" fill="#4aa866"/><circle cx="${x+13}" cy="${y-2}" r="16" fill="#4aa866"/>`});
+  s+=fir2(1176,336,.42,r,false);
+  s+=`<rect y="332" width="1200" height="22" fill="#d7dce3"/><rect y="352" width="1200" height="4" fill="#aab2bd"/><rect y="356" width="1200" height="44" fill="url(#roadg)"/>`;
+  for(let x=10;x<1200;x+=110)s+=`<rect x="${x}" y="377" width="60" height="4" fill="#f2f2f2" opacity=".85"/>`;
+  for(let i=0;i<7;i++)s+=`<rect x="${520+i*24}" y="357" width="13" height="42" fill="#fff" opacity=".95"/>`;
+  s+=`<g transform="translate(470,236)"><rect x="-3" y="30" width="6" height="68" fill="#444"/><rect x="-16" y="-34" width="32" height="70" rx="7" fill="#222"/><circle class="tl1" cx="0" cy="-20" r="9" fill="#e53935"/><circle class="tl2" cx="0" cy="1" r="9" fill="#fdd835"/><circle class="tl3" cx="0" cy="22" r="9" fill="#43a047"/></g>`;
+  s+=`<g class="drive" style="animation-duration:18s"><g transform="translate(0,350) scale(.85)"><path d="M0 40 L0 24 Q0 18 8 16 L40 12 L62 -6 Q66 -10 74 -10 L120 -10 Q128 -10 134 -4 L150 12 L180 16 Q190 18 190 26 L190 40Z" fill="#e8542f"/><path d="M52 10 L68 -2 L96 -2 L96 10Z M104 10 L104 -2 L122 -2 L136 10Z" fill="#cfe9ff"/><circle cx="184" cy="26" r="5" fill="#fff3a0"/>${wheel(40,42,17)}${wheel(150,42,17)}</g></g>`;
+ }
+ 
+ $("scene").innerHTML=s?`<svg viewBox="0 0 1200 400" preserveAspectRatio="${PAR()}">${DEFS}${s}</svg>`:"";
+}
+let lastPar=PAR();
+addEventListener("resize",()=>{const n=PAR();if(n!==lastPar){lastPar=n;scene(curTheme)}});
+document.addEventListener("visibilitychange",()=>document.body.classList.toggle("paused",document.hidden));
+drawSnd();
+menu();
+</script></body></html>
